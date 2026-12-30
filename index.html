@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laporan Brigade Penolong 13.36</title>
-<meta name="claude:search" content="Formulir untuk menyusun laporan kegiatan Brigade Penolong 13.36 dan mengunduhnya sebagai PDF A4. Pengguna mengisi data kegiatan, daftar personil, situasi, dan foto dokumentasi.">
+<meta name="claude:search" content="Formulir untuk menyusun laporan kegiatan Brigade Penolong 13.36 dan mengunduhnya sebagai PDF F4. Pengguna mengisi data kegiatan, daftar personil, situasi, dan foto dokumentasi.">
 <style>
 :root{color-scheme:light;--bg:#eef0f8;--card:#fff;--ink:#1b1d3a;--blue:#2e318b;--orange:#ff6600;--line:#cfd2e6}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11122a;--card:#1c1e40;--ink:#eef0ff;--blue:#9da2ff;--line:#3b3e70}}
@@ -131,7 +131,7 @@ button,#hasil a{border-radius:14px}
 <div id="galeri"></div>
 </section>
 <section><h2>Hasil laporan</h2><div id="pratinjau"></div></section>
-<div id="bawah"><div class="maju"><i id="maju"></i></div><p id="pesan" role="alert"></p><button id="unduh">Unduh PDF A4</button><div id="hasil"></div></div>
+<div id="bawah"><div class="maju"><i id="maju"></i></div><p id="pesan" role="alert"></p><button id="unduh">Unduh PDF F4</button><div id="hasil"></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id), v=id=>$(id).value.trim();
@@ -152,12 +152,12 @@ async function susun(){
   const saya=++nomor, kp=await kop;
   const hal=[]; let c,y;
   function baru(){
-    const k=document.createElement('canvas');k.width=1654;k.height=2339;
-    c=k.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1654,2339);
-    c.scale(1654/210,1654/210);c.fillStyle='#000';hal.push(k);y=20;
+    const k=document.createElement('canvas');k.width=1693;k.height=2599;
+    c=k.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1693,2599);
+    c.scale(1693/215,1693/215);c.translate(2.5,0);c.fillStyle='#000';hal.push(k);y=20;
   }
   const huruf=(g='',u=4.3)=>c.font=`${g} ${u}px "Times New Roman",serif`;
-  const cek=h=>{if(y+h>282){const f=c.font;baru();c.font=f;c.fillStyle='#000'}};
+  const cek=h=>{if(y+h>315){const f=c.font;baru();c.font=f;c.fillStyle='#000'}};
   const tengah=(t,x=105,maks=170)=>{c.textAlign='center';c.fillText(t,x,y,maks);c.textAlign='left'};
   function tulis(teks,x=20,rata){
     const lebar=190-x, baris=[]; let b='';
@@ -193,7 +193,7 @@ async function susun(){
   c.drawImage(kp,15,8,180,kh);
   y=8+kh+8;huruf('bold',4.8);tengah('LAPORAN KEGIATAN');y+=10;huruf();
   tulis("Assalamu'alaikum Wr. Wb.");tulis('Salam Pramuka.');y+=2;
-  tulis('Mohon izin Kakak-kakak Ketua, Waka, Sekretaris dan Andalan Kwartir Cabang, Komandan serta seluruh Pengurus dan Anggota BP 13.36 Kota Madiun.',20,true);y+=2;
+  tulis('Mohon izin Kakak-kakak');tulis('Ketua, Waka, Sekretaris dan Andalan Kwartir Cabang, Komandan serta seluruh Pengurus dan Anggota BP 13.36 Kota Madiun.',20,true);y+=2;
   tulis('Melaporkan Kegiatan "'+isi('kegiatan')+'" Kwarcab Kota Madiun yang dilaksanakan pada:',20,true);y+=2;
   [['Hari',hari],['Tanggal',tgl],['Waktu',waktu],['Tempat',isi('tempat')],['Personil','']].forEach(([a,b])=>{
     cek(a=='Personil'?6+Math.min(10,orang.length||1)*4.2:6);c.fillText(a,25,y);c.fillText(':',50,y);tulis(b,54);
@@ -221,7 +221,7 @@ async function susun(){
   y+=3;tulis('Demikian, terima kasih.');tulis('Salam Pramuka.');
   y+=2;huruf('italic',4);tulis('NB. Dokumentasi terlampir.');
   if(v('pelapor')){
-    cek(36);y+=6;huruf();tengah('Koordinator Shift,',150);
+    cek(34);y+=6;huruf();tengah('Koordinator Shift,',150);
     y+=26;huruf('bold');tengah(v('pelapor'),150,75);
   }
   foto.forEach((g,i)=>{
@@ -271,8 +271,8 @@ function buatPDF(daftar){
   obj(1,'<</Type/Catalog/Pages 2 0 R>>');
   obj(2,'<</Type/Pages/Count '+daftar.length+'/Kids['+daftar.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']>>');
   daftar.forEach((k,i)=>{
-    const p=3+i*3,jpg=atob(k.toDataURL('image/jpeg',.92).split(',')[1]),isi='q 595.28 0 0 841.89 0 0 cm /F Do Q';
-    obj(p,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</F '+(p+2)+' 0 R>>>>/Contents '+(p+1)+' 0 R>>');
+    const p=3+i*3,jpg=atob(k.toDataURL('image/jpeg',.92).split(',')[1]),isi='q 609.45 0 0 935.43 0 0 cm /F Do Q';
+    obj(p,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 609.45 935.43]/Resources<</XObject<</F '+(p+2)+' 0 R>>>>/Contents '+(p+1)+' 0 R>>');
     obj(p+1,'<</Length '+isi.length+'>>',isi);
     obj(p+2,'<</Type/XObject/Subtype/Image/Width '+k.width+'/Height '+k.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+jpg.length+'>>',jpg);
   });
