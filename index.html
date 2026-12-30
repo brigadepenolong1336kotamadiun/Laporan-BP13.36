@@ -191,9 +191,11 @@ async function susun(){
   baru();
   const kh=180*kp.height/kp.width;
   c.drawImage(kp,15,8,180,kh);
-  y=8+kh+8;huruf('bold',4.8);tengah('LAPORAN KEGIATAN');y+=10;huruf();
-  tulis("Assalamu'alaikum Wr. Wb.");tulis('Salam Pramuka.');y+=2;
-  tulis('Mohon izin Kakak-kakak');tulis('Ketua, Waka, Sekretaris dan Andalan Kwartir Cabang, Komandan serta seluruh Pengurus dan Anggota BP 13.36 Kota Madiun.',20,true);y+=2;
+  y=8+kh+8;huruf();
+  c.textAlign='right';c.fillText('Madiun, '+tgl,190,y);c.textAlign='left';
+  tulis('Kepada Yth.');tulis('Ka.Kwarcab Kota Madiun');tulis('di Madiun');
+  y+=6;huruf('bold',4.8);tengah('LAPORAN KEGIATAN');y+=10;huruf();
+  tulis('Salam Pramuka.');y+=2;
   tulis('Melaporkan Kegiatan "'+isi('kegiatan')+'" Kwarcab Kota Madiun yang dilaksanakan pada:',20,true);y+=2;
   [['Hari',hari],['Tanggal',tgl],['Waktu',waktu],['Tempat',isi('tempat')],['Personil','']].forEach(([a,b])=>{
     cek(a=='Personil'?6+Math.min(10,orang.length||1)*4.2:6);c.fillText(a,25,y);c.fillText(':',50,y);tulis(b,54);
@@ -283,7 +285,7 @@ function buatPDF(daftar){
 }
 let url;
 // TEMPEL URL Web App Google Apps Script di antara tanda kutip (berakhiran /exec)
-const URL_DRIVE='';
+const URL_DRIVE='https://script.google.com/macros/s/AKfycbwPMlhP0HIYz8aGgk0TZH_yPx95k-6v3wHjbhdYK-BvzrT0RYJ95D1kF27k33cKCW67sQ/exec';
 const LINK_FOLDER='https://drive.google.com/drive/folders/1hYsAZZ5d6a82nZbfet7xpaZLTSsV8RZD';
 async function kirimDrive(blob,nama){
   const p=$('pesan');
