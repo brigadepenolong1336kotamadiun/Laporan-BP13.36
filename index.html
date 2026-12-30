@@ -150,10 +150,10 @@ let foto=[], halaman=[], nomor=0, tunda;
 async function susun(){
   const saya=++nomor, kp=await kop;
   const hal=[]; let c,y;
-  function baru(){
-    const k=document.createElement('canvas');k.width=1693;k.height=2599;
-    c=k.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1693,2599);
-    c.scale(1693/215,1693/215);c.translate(2.5,0);c.fillStyle='#000';hal.push(k);y=20;
+  function baru(z=1){
+    const k=document.createElement('canvas');k.width=Math.round(1693*z);k.height=Math.round(2599*z);
+    c=k.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,k.width,k.height);c.imageSmoothingQuality='high';
+    c.scale(1693*z/215,1693*z/215);c.translate(2.5,0);c.fillStyle='#000';hal.push(k);y=20;
   }
   const huruf=(g='',u=4.3)=>c.font=`${g} ${u}px "Times New Roman",serif`;
   const cek=h=>{if(y+h>315){const f=c.font;baru();c.font=f;c.fillStyle='#000'}};
@@ -228,7 +228,9 @@ async function susun(){
   foto.forEach((g,i)=>{
     if(i%6==0){baru();huruf('bold',4.8);tengah('LAMPIRAN DOKUMENTASI')}
     const s=Math.min(82/g.width,75/g.height), w=g.width*s, h=g.height*s;
-    c.drawImage(g,20+(i%2)*88+(82-w)/2,30+Math.floor(i%6/2)*84+(75-h)/2,w,h);
+    const fx=20+(i%2)*88+(82-w)/2, fy=30+Math.floor(i%6/2)*84+(75-h)/2;
+    c.drawImage(g,fx,fy,w,h);
+    const k=hal[hal.length-1];(k.foto=k.foto||[]).push({g,x:fx,y:fy,w,h});
   });
   if(saya!=nomor) return false;
   $('maju').style.width=[v('kegiatan'),v('tanggal'),v('mulai'),v('tempat'),orang.length,tugas.length].filter(Boolean).length/6*100+'%';
@@ -242,10 +244,10 @@ document.querySelector('main').addEventListener('input',e=>{
 });
 const baca=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
 async function kecilkan(f){
-  const g=await muat(await baca(f)), k=Math.min(1,1400/Math.max(g.width,g.height));
+  const g=await muat(await baca(f)), k=Math.min(1,4096/Math.max(g.width,g.height));
   const c=document.createElement('canvas');c.width=Math.round(g.width*k);c.height=Math.round(g.height*k);
-  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(g,0,0,c.width,c.height);
-  return muat(c.toDataURL('image/jpeg',.85));
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(g,0,0,c.width,c.height);
+  return muat(c.toDataURL('image/jpeg',.98));
 }
 function galeri(){
   $('galeri').replaceChildren(...foto.map((g,i)=>{
@@ -270,13 +272,24 @@ function buatPDF(daftar){
   const obj=(id,kamus,data)=>{posisi[id]=n;tulis(id+' 0 obj\n'+kamus);if(data){tulis('\nstream\n');tulis(data);tulis('\nendstream')}tulis('\nendobj\n')};
   tulis('%PDF-1.4\n');
   obj(1,'<</Type/Catalog/Pages 2 0 R>>');
-  obj(2,'<</Type/Pages/Count '+daftar.length+'/Kids['+daftar.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']>>');
-  daftar.forEach((k,i)=>{
-    const p=3+i*3,jpg=atob(k.toDataURL('image/jpeg',.92).split(',')[1]),isi='q 609.45 0 0 935.43 0 0 cm /F Do Q';
-    obj(p,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 609.45 935.43]/Resources<</XObject<</F '+(p+2)+' 0 R>>>>/Contents '+(p+1)+' 0 R>>');
-    obj(p+1,'<</Length '+isi.length+'>>',isi);
-    obj(p+2,'<</Type/XObject/Subtype/Image/Width '+k.width+'/Height '+k.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+jpg.length+'>>',jpg);
+  let id=3;const anak=[];
+  daftar.forEach(k=>{
+    const p=id++,pi=id++,bg=id++,f=k.foto||[],jpg=atob(k.toDataURL('image/jpeg',.95).split(',')[1]);
+    anak.push(p+' 0 R');
+    let isi='q 609.45 0 0 935.43 0 0 cm /F Do Q',daftarX='/F '+bg+' 0 R';
+    const gambar=(no,w,h,data)=>obj(no,'<</Type/XObject/Subtype/Image/Width '+w+'/Height '+h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+data.length+'>>',data);
+    // Foto ditempel terpisah dengan resolusi penuh
+    const u=609.45/215;
+    f.forEach((o,j)=>{
+      const no=id++;daftarX+='/P'+j+' '+no+' 0 R';
+      isi+=' q '+(o.w*u).toFixed(2)+' 0 0 '+(o.h*u).toFixed(2)+' '+((o.x+2.5)*u).toFixed(2)+' '+(935.43-(o.y+o.h)*u).toFixed(2)+' cm /P'+j+' Do Q';
+      gambar(no,o.g.width,o.g.height,atob(o.g.src.split(',')[1]));
+    });
+    obj(p,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 609.45 935.43]/Resources<</XObject<<'+daftarX+'>>>>/Contents '+pi+' 0 R>>');
+    obj(pi,'<</Length '+isi.length+'>>',isi);
+    gambar(bg,k.width,k.height,jpg);
   });
+  obj(2,'<</Type/Pages/Count '+daftar.length+'/Kids['+anak.join(' ')+']>>');
   const x=n,total=posisi.length;
   tulis('xref\n0 '+total+'\n0000000000 65535 f \n'+posisi.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join(''));
   tulis('trailer\n<</Size '+total+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
