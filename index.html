@@ -282,11 +282,28 @@ function buatPDF(daftar){
   return new Blob(bagian,{type:'application/pdf'});
 }
 let url;
+// TEMPEL URL Web App Google Apps Script di antara tanda kutip (berakhiran /exec)
+const URL_DRIVE='';
+const LINK_FOLDER='https://drive.google.com/drive/folders/1hYsAZZ5d6a82nZbfet7xpaZLTSsV8RZD';
+async function kirimDrive(blob,nama){
+  const p=$('pesan');
+  if(!URL_DRIVE){p.textContent='PDF diunduh, tetapi belum masuk Drive: URL_DRIVE belum diisi.';return}
+  p.textContent='Mengirim ke Drive, jangan tutup halaman ini...';
+  try{
+    const data=(await baca(blob)).split(',')[1];
+    const r=await fetch(URL_DRIVE,{method:'POST',body:JSON.stringify({nama,data})});
+    const j=await r.json();
+    if(!j.ok) throw new Error(j.pesan);
+    p.textContent='PDF sudah diunduh dan masuk ke Drive.';
+  }catch(e){
+    p.textContent='Gagal mengirim ke Drive. Periksa internet, lalu tekan Unduh lagi.';
+  }
+}
 const unduhan=window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null);
 async function simpan(blob,nama){
   $('hasil').replaceChildren();
   const d=await unduhan;
-  if(d){try{await d.save({filename:nama,data:blob});$('pesan').textContent='PDF siap.'}catch{$('pesan').textContent='Unduhan dibatalkan.'}return}
+  if(d){try{await d.save({filename:nama,data:blob})}catch{$('pesan').textContent='Unduhan dibatalkan.';return}await kirimDrive(blob,nama);return}
   if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=nama;a.click();
   $('pesan').textContent='PDF siap. Cek folder Unduhan.';
@@ -296,13 +313,16 @@ async function simpan(blob,nama){
     l.onclick=e=>{e.preventDefault();navigator.share({files:[f]}).catch(()=>{})};
     $('hasil').append(l);
   }
+  await kirimDrive(blob,nama);
 }
 $('unduh').onclick=async()=>{
   clearTimeout(tunda);
   const h=await susun();
   if(!h) return;
   if(h.kurang.length){$('pesan').textContent='Lengkapi dulu: '+h.kurang.join(', ')+'.';return}
-  simpan(buatPDF(halaman),('Laporan BP13.36 '+v('tempat')+' '+h.tgl).replace(/[\\/:*?"<>|]/g,'-')+'.pdf');
+  $('unduh').disabled=true;
+  try{await simpan(buatPDF(halaman),('Laporan BP13.36 '+v('tempat')+' '+h.tgl).replace(/[\\/:*?"<>|]/g,'-')+'.pdf')}
+  finally{$('unduh').disabled=false}
 };
 susun();
 </script>
