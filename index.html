@@ -120,7 +120,6 @@ button,#hasil a{border-radius:14px}
 <div id="kotakBentuk" hidden><input id="bentuk" aria-label="Bakti masyarakat berupa" placeholder="Bakti masyarakat berupa ..."></div>
 <input id="tugasLain" aria-label="Tugas lain" placeholder="Tugas lain (isi sendiri, boleh kosong)"></fieldset>
 <label>Kejadian 33 dan 65<input id="kejadian" value="NIHIL"></label>
-<small>Keterangan: 33 = kecelakaan lalu lintas, 65 = kebakaran</small>
 <label>Lain-lain<input id="lain" value="NIHIL" list="opsi"></label>
 <datalist id="opsi"><option value="NIHIL"><option value="MANCARLI"></datalist>
 </section>
@@ -216,16 +215,16 @@ async function susun(){
   ['Situasi kondisi Kamtibmas aman terkendali, terpantau pengunjung '+pilih('pengunjung')+'.',
    'Arus lalu lintas terpantau '+pilih('lalin')+'.',
    'Anggota BP 13.36 melaksanakan '+(tugas.join(', ')||'..........')+'.',
-   'Kejadian 33 dan 65 '+isi('kejadian','NIHIL')+'.'
+   'Kejadian 33 dan 65 '+isi('kejadian','NIHIL')+'.',
+   'Lain-lain: '+isi('lain','NIHIL')
   ].forEach((t,i)=>{cek(6);c.fillText((i+1)+'.',20,y);tulis(t,27,true)});
-  huruf('italic',3.8);tulis('Keterangan: 33 = kecelakaan lalu lintas, 65 = kebakaran.',27);huruf();
-  y+=2;tulis('Lain-lain: '+isi('lain','NIHIL'),20,true);
-  y+=3;tulis('Demikian, terima kasih.');tulis('Salam Pramuka.');
-  y+=2;huruf('italic',4);tulis('NB. Dokumentasi terlampir.');
+  y+=3;tulis('Demikian surat ini kami sampaikan, atas perhatiannya kami ucapkan terima kasih.',20,true);tulis('Salam Pramuka.');
   if(v('pelapor')){
     cek(34);y+=6;huruf();tengah('Koordinator Shift,',150);
     y+=26;huruf('bold');tengah(v('pelapor'),150,75);
   }
+  // NB selalu di paling bawah halaman 1
+  const c1=hal[0].getContext('2d');c1.font='italic 4px "Times New Roman",serif';c1.fillText('NB. Dokumentasi terlampir.',20,320);
   foto.forEach((g,i)=>{
     if(i%6==0){baru();huruf('bold',4.8);tengah('LAMPIRAN DOKUMENTASI')}
     const s=Math.min(82/g.width,75/g.height), w=g.width*s, h=g.height*s;
